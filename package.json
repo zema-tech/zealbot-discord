@@ -1,6 +1,6 @@
 {
   "name": "zealbot",
-  "version": "1.0.0",
+  "version": "0.1.0",
   "description": "ZealBot — self-hosted multi-server Discord bot: moderation, economy, tickets, AI, dashboard",
   "main": "src/index.js",
   "scripts": {
