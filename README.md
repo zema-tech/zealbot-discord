@@ -2,7 +2,9 @@
 
 # ⚡ ZealBot
 
-📚 **Docs site:** https://zema-tech.github.io/zealbot-discord/
+**Self-hosted multi-server Discord bot** with a real architecture.
+
+~85 slash commands · per-guild feature toggles · modern web dashboard · **Commander + Guardian**
 
 [![CI](https://github.com/zema-tech/zealbot-discord/actions/workflows/ci.yml/badge.svg)](https://github.com/zema-tech/zealbot-discord/actions/workflows/ci.yml)
 [![CodeQL](https://github.com/zema-tech/zealbot-discord/actions/workflows/codeql.yml/badge.svg)](https://github.com/zema-tech/zealbot-discord/actions/workflows/codeql.yml)
@@ -11,44 +13,35 @@
 ![discord.js](https://img.shields.io/badge/discord.js-v14-blue)
 ![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)
 ![Commands](https://img.shields.io/badge/slash%20commands-85%2B-orange)
-[![Donate](https://img.shields.io/badge/donate-Stripe-635BFF?logo=stripe&logoColor=white)](https://donate.stripe.com/test_aFa9AMegr8Me61bgAXcbC01)
-**Production-ready multi-server Discord bot** with ~85 slash commands, per-guild feature toggles, a modern web dashboard, and a central **Commander** architecture (gate · timeout · circuit-breaker · **Guardian**).
+![Status](https://img.shields.io/badge/status-beta-blue)
+[![Release](https://img.shields.io/github/v/release/zema-tech/zealbot-discord?include_prereleases)](https://github.com/zema-tech/zealbot-discord/releases)
 
-> Self-hostable · MIT · Dashboard inspired by MEE6 · Commander + immune system
+> **v0.1.0 Beta** — first public tagged release. Out of alpha.
+
+📚 **Docs:** https://zema-tech.github.io/zealbot-discord/
 
 ---
 
 ## Why ZealBot?
 
-| Feature | Description |
-|---------|-------------|
-| **Commander** | Single entry point: per-server toggles, isolated execution — one broken module never takes down the others |
-| **Guardian** | Health scoring per module/guild, quarantine hints, automatic recovery — no LLM on the hot path |
-| **AI plug-and-play** | One API key (Groq, Gemini, OpenAI, xAI, …) or free endpoints; per-guild brain & skills |
-| **Professional tickets** | Claim, transcript, priority, SLA, rating |
-| **Serious moderation** | Warns with escalation, lockdown with permission snapshots, case registry |
-| **Web dashboard** | Discord OAuth2, server grid, configurable modules, activity overview |
+Most Discord bots are a pile of commands glued together.  
+ZealBot is built around a **single brain** that controls everything.
 
-## Support the project
+| Feature | What it actually means |
+|---------|------------------------|
+| **Commander** | One entry point. Per-server toggles. Isolated execution. One broken module never takes down the others. |
+| **Guardian** | Health scoring per module/guild, quarantine hints, automatic recovery. No LLM on the hot path. |
+| **AI plug-and-play** | One API key (Groq, Gemini, OpenAI, xAI…) or free endpoints. Per-guild brain & skills. |
+| **Professional tickets** | Claim, transcript, priority, SLA, rating. |
+| **Serious moderation** | Warns with escalation, lockdown with permission snapshots, case registry. |
+| **Web dashboard** | Discord OAuth2, server grid, configurable modules, activity overview. |
 
-If the bot is useful to you, a donation helps with **hosting, development time and new features**.
+Self-hostable · MIT · Dashboard inspired by MEE6 · designed to stay up.
 
-| | |
-|--|--|
-| **Open donation (Stripe)** | [Open Payment Link →](https://donate.stripe.com/test_aFa9AMegr8Me61bgAXcbC01) |
-| **Custom amount (EUR)** | minimum €1 · €5 preset |
-
-> **Note:** the current link is on **Stripe Sandbox** (`livemode: false`) tied to this account. For **real** donations, create the same product/Payment Link in **Live mode** from the [Stripe Dashboard](https://dashboard.stripe.com/payment-links) and replace the URL here and in [`.github/FUNDING.yml`](.github/FUNDING.yml).
-
-Other ways to help: **★ star** the repo · issues and PRs · dashboard feedback.
-
-### Sponsors
-
-Companies or communities wanting to sponsor hosting / priority features: open an [issue](https://github.com/zema-tech/zealbot-discord/issues) titled `Sponsor` or use the Stripe link above.
-
-Thanks to everyone supporting the project 💚
+---
 
 ## Quick Start
+
 ```bash
 git clone https://github.com/zema-tech/zealbot-discord.git
 cd zealbot-discord
@@ -63,14 +56,14 @@ npm test                      # smoke tests (no token required)
 npm run dashboard             # web panel (separate process)
 ```
 
-> **Note:** The production dashboard lives in `src/dashboard` (Express).
+> Production dashboard lives in `src/dashboard` (Express).
 
 ---
 
-## Features overview
+## Features
 
-| Area | Commands / capabilities |
-|------|-------------------------|
+| Area | Capabilities |
+|------|--------------|
 | **Moderation** | ban, kick, timeout, warn, clear, lockdown, cases |
 | **Economy** | balance, daily, bank, shop, lottery, rob, slots |
 | **Levels** | chat/voice XP, rank, leaderboard, reward roles |
@@ -84,71 +77,6 @@ Full command list → [docs/en/COMMANDS.md](docs/en/COMMANDS.md)
 
 ---
 
-### Docker
-
-```bash
-cp .env.example .env   # fill in DISCORD_TOKEN + CLIENT_ID
-docker compose up -d --build
-```
-
-Health: `GET /healthz`. Data persists via the `./data`, `./logs`, `./backups` volumes — see [docs/en/HOSTING.md](docs/en/HOSTING.md).
-
-### Docker image
-
-Prebuilt images publish to GHCR on every `vX.Y.Z` tag (multi-arch amd64/arm64):
-
-```bash
-docker pull ghcr.io/zema-tech/zealbot-discord:latest
-```
-
-```yaml
-# docker-compose.ghcr.yml — run without building
-services:
-  bot:
-    image: ghcr.io/zema-tech/zealbot-discord:latest
-    env_file: .env
-    environment:
-      DB_BACKEND: sqlite
-      DB_SQLITE_PATH: /app/data/bot.db
-    volumes:
-      - ./data:/app/data
-    restart: unless-stopped
-```
-
-### Fly.io
-
-```bash
-fly launch              # creates fly.toml (already in repo)
-fly secrets set DISCORD_TOKEN=... CLIENT_ID=...
-fly deploy
-```
-
-Use a [volume](https://fly.io/docs/volumes/) for `data/` or data resets on every deploy — see [docs/en/HOSTING.md](docs/en/HOSTING.md).
-
-### PM2 (`ecosystem.config.js`)
-
-```bash
-npm install
-cp .env.example .env
-node deploy-commands.js
-pm2 start ecosystem.config.js
-pm2 save && pm2 startup
-```
-
-## Index
-
-| Section | Content |
-|---------|---------|
-| [Support](#support-the-project) | Stripe donations · sponsors |
-| [Architecture](#architecture) | Brain → muscles → Guardian |
-| [Features](#features-summary) | Overview by area |
-| [Requirements](#requirements) | Node, intents |
-| [Variables](#essential-variables) | Minimal env |
-| [Dashboard](#web-dashboard) | OAuth2 and startup |
-| [Hosting](#hosting) | Render, Docker, VPS |
-| [Docs](docs/README.md) | [CONFIG](docs/en/CONFIG.md) · [COMMANDS](docs/en/COMMANDS.md) · [HOSTING](docs/en/HOSTING.md) · [PLAN](PLAN.md) |
-
----
 ## Architecture
 
 ```text
@@ -157,7 +85,7 @@ pm2 save && pm2 startup
                     ▼
             ┌───────────────┐
             │   COMMANDER   │  brain: gate, dispatch, config
-            │  + Guardian   │  immune: score, quarantine hint
+            │  + Guardian   │  immune: score, quarantine
             └───────┬───────┘
                     │
      ┌──────────────┼──────────────┐
@@ -168,7 +96,7 @@ pm2 save && pm2 startup
 
 - Modules never call each other — only through the **Commander**
 - Per-server on/off toggles (default **ON**)
-- Dashboard validates config; **Commander executes**
+- Dashboard validates config · **Commander executes**
 - **Guardian** tracks success/fail/timeout and exposes `guardianSummary(guildId)`
 - Typed core: `packages/commander` (TypeScript) + bridge in `src/modules/commander.js`
 
@@ -176,9 +104,9 @@ pm2 save && pm2 startup
 
 ## Requirements
 
-- **Node.js 22+** (Node 24 recommended for `@discordjs/voice` and SQLite)
+- **Node.js 22+** (Node 24 recommended)
 - Discord intents: Guilds, GuildMessages, **Message Content**, **Server Members**, GuildModeration
-- Discord application: bot token + Client ID
+- Bot token + Client ID
 
 ---
 
@@ -191,14 +119,51 @@ pm2 save && pm2 startup
 | `GUILD_ID` | Optional — restrict to a single test server |
 | `DB_BACKEND` | `json` (default) or `sqlite` |
 | `CLIENT_SECRET` · `SESSION_SECRET` · `BASE_URL` | Dashboard OAuth2 |
-| `DASHBOARD_AUDIT_LOG` | Optional: dashboard audit log path |
 | `GROQ_API_KEY` / `GEMINI_API_KEY` / … | AI providers (optional) |
 
-Full list → [docs/en/CONFIG.md](docs/en/CONFIG.md) · [`.env.example`](.env.example).
+Full list → [docs/en/CONFIG.md](docs/en/CONFIG.md) · [`.env.example`](.env.example)
 
 ---
 
-## Web dashboard
+## Hosting
+
+### Docker
+
+```bash
+cp .env.example .env
+docker compose up -d --build
+```
+
+Health: `GET /healthz`  
+Data persists in `./data`, `./logs`, `./backups`.
+
+### Prebuilt image (GHCR)
+
+```bash
+docker pull ghcr.io/zema-tech/zealbot-discord:latest
+```
+
+### Fly.io
+
+```bash
+fly launch
+fly secrets set DISCORD_TOKEN=... CLIENT_ID=...
+fly deploy
+```
+
+### PM2
+
+```bash
+npm install && cp .env.example .env
+node deploy-commands.js
+pm2 start ecosystem.config.js
+```
+
+More details → [docs/en/HOSTING.md](docs/en/HOSTING.md)
+
+---
+
+## Web Dashboard
 
 1. Discord Developer Portal → OAuth2 → redirect `<BASE_URL>/callback` (scopes: `identify guilds`)
 2. Set `DASHBOARD_PORT`, `SESSION_SECRET`, `CLIENT_SECRET`, `BASE_URL`
@@ -206,20 +171,10 @@ Full list → [docs/en/CONFIG.md](docs/en/CONFIG.md) · [`.env.example`](.env.ex
 
 ```bash
 npm start              # bot
-npm run dashboard      # panel (shares .env + DB with the bot)
+npm run dashboard      # panel
 ```
 
 Requires **Manage Server** permission and the bot present in the guild.
-
-Server grid (Join / Invite) · categorized modules · sectioned Welcome · 7/14/30 overview.
-
----
-
-## Hosting
-
-[docs/en/HOSTING.md](docs/en/HOSTING.md) — Docker, PM2, Render, Railway, VPS.
-
-Health endpoint: `GET /healthz` → `{ ok, guilds, commands, backend }`
 
 ---
 
@@ -230,10 +185,9 @@ src/commands/          slash commands by category
 src/events/            Discord event listeners
 src/modules/           descriptors + commander bridge
 src/database/          json / sqlite store
-src/dashboard/         Express dashboard (production)
+src/dashboard/         Express dashboard
 packages/commander/    TypeScript core (gate, breaker, guardian)
-docs/                  CONFIG · COMMANDS · HOSTING · AGENTS (it/en)
-.github/FUNDING.yml    donation links (Sponsor button)
+docs/                  CONFIG · COMMANDS · HOSTING (it/en)
 ```
 
 ```bash
@@ -246,14 +200,14 @@ npm test
 
 ## Support the project
 
-If ZealBot is useful to you, a donation helps cover **hosting, development time and new features**.
+If ZealBot is useful to you, a donation helps with **hosting, development time and new features**.
 
 | | |
 |--|--|
-| **Stripe donation** | [Open payment link →](https://donate.stripe.com/test_aFa9AMegr8Me61bgAXcbC01) |
-| **Custom amount (EUR)** | min 1 € · preset 5 € |
+| **Stripe** | [Open payment link →](https://donate.stripe.com/test_aFa9AMegr8Me61bgAXcbC01) |
+| **Custom amount** | min €1 · preset €5 |
 
-> The current link is on Stripe Sandbox. For live donations, create a Payment Link in Live mode from the [Stripe Dashboard](https://dashboard.stripe.com/payment-links) and update this README + [`.github/FUNDING.yml`](.github/FUNDING.yml).
+> Current link is on **Stripe Sandbox**. For real donations, create a Live Payment Link and update this README + [`.github/FUNDING.yml`](.github/FUNDING.yml).
 
 Other ways to help: **★ star** the repo · open issues & PRs · give dashboard feedback.
 
@@ -261,12 +215,10 @@ Other ways to help: **★ star** the repo · open issues & PRs · give dashboard
 
 ## Contributing
 
-Contributions are welcome! See [CONTRIBUTING.md](CONTRIBUTING.md) for guidelines.
+Contributions are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ---
 
 ## License
 
 [MIT](LICENSE) — free to use, modify and distribute.
-
-[![Donate with Stripe](https://img.shields.io/badge/Support-donate%20with%20Stripe-635BFF?style=for-the-badge&logo=stripe&logoColor=white)](https://donate.stripe.com/test_aFa9AMegr8Me61bgAXcbC01)
